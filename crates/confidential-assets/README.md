@@ -277,7 +277,7 @@ Cryptography:
 
 Movement-specific (shared with the TS SDK):
 
-- [`movement_rp_wasm`](https://github.com/moveindustries/confidential-asset-wasm-bindings) —
+- [`movement_rp_wasm`](https://github.com/movement-network/confidential-asset-wasm-bindings) —
   bulletproofs prover and verifier (native `rp` module). Same Rust source the TS SDK builds as
   WASM; consumed here as an `rlib`.
 - [`pollard-kangaroo`](https://github.com/distributed-lab/pollard-kangaroo) — Pollard kangaroo

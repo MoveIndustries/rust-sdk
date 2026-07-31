@@ -680,4 +680,4 @@ movement.transfer_apt(&account, recipient, amount).await?;
 
 - [SDK Documentation](https://docs.rs/movement-sdk)
 - [Examples](./crates/movement-sdk/examples/)
-- [GitHub Issues](https://github.com/moveindustries/rust-sdk/issues)
+- [GitHub Issues](https://github.com/movement-network/rust-sdk/issues)

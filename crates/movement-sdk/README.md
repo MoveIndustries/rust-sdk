@@ -155,7 +155,7 @@ cargo tarpaulin -p movement-sdk --features "full" --skip-clean
 ## Resources
 
 - [Movement Developer Documentation](https://docs.movementnetwork.xyz)
-- [API reference (rustdoc on GitHub Pages)](https://moveindustries.github.io/rust-sdk/movement_sdk/index.html)
+- [API reference (rustdoc on GitHub Pages)](https://movement-network.github.io/rust-sdk/movement_sdk/index.html)
 
 ## License
 
