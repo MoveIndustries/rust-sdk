@@ -18,16 +18,16 @@ Two layers:
 
 **1. Start a localnet** with feature flag 87 (`BULLETPROOFS_BATCH_NATIVES`) enabled and the
 `confidential_asset` Move module published. The required helper script lives at
-[`scripts/start-localnet-confidential-assets.sh`](https://github.com/movementlabsxyz/aptos-core/blob/confidential-asset-prod/scripts/start-localnet-confidential-assets.sh)
+[`scripts/start-localnet-confidential-assets.sh`](https://github.com/movement-network/aptos-core/blob/confidential-asset-prod/scripts/start-localnet-confidential-assets.sh)
 in the **`confidential-asset-prod` branch** of
-[`movementlabsxyz/aptos-core`](https://github.com/movementlabsxyz/aptos-core). The script
+[`movement-network/aptos-core`](https://github.com/movement-network/aptos-core). The script
 depends on sibling Move sources in that repo, so clone the branch locally — a remote
 `curl | bash` won't work:
 
 ```bash
 # In a separate directory, NOT inside the rust-sdk repo
 git clone --branch confidential-asset-prod --depth 1 \
-    https://github.com/movementlabsxyz/aptos-core.git
+    https://github.com/movement-network/aptos-core.git
 cd aptos-core
 ./scripts/start-localnet-confidential-assets.sh
 ```
