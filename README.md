@@ -188,7 +188,7 @@ cargo test -p movement-sdk --features "e2e,full" -- --ignored
 cargo test -p confidential-assets             # Unit + integration (47 tests, no network)
 
 # E2E tests — needs a localnet started by start-localnet-confidential-assets.sh
-# from the confidential-asset-prod branch of movementlabsxyz/aptos-core. See
+# from the confidential-asset-prod branch of movement-network/aptos-core. See
 # crates/confidential-assets/tests/README.md for full setup.
 export CONFIDENTIAL_MODULE_ADDRESS=0x<64 hex>
 ./scripts/run-ca-e2e.sh

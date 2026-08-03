@@ -18,7 +18,7 @@ port). Kangaroo decryption uses the upstream `pollard-kangaroo` crate directly.
   total-balance variants, plus negative paths): **passing**.
 
 See [`tests/README.md`](tests/README.md) for how to run the e2e suite (requires
-[`scripts/start-localnet-confidential-assets.sh`](https://github.com/movementlabsxyz/aptos-core/blob/confidential-asset-prod/scripts/start-localnet-confidential-assets.sh)
+[`scripts/start-localnet-confidential-assets.sh`](https://github.com/movement-network/aptos-core/blob/confidential-asset-prod/scripts/start-localnet-confidential-assets.sh)
 from the `confidential-asset-prod` branch of our `aptos-core` repo).
 
 ## Concepts
@@ -332,16 +332,16 @@ normalize → key rotation → total-balance variants, plus negative paths (froz
 unregistered recipient, over-withdraw, etc.).
 
 **1. Start the localnet.** The required helper script lives at
-[`scripts/start-localnet-confidential-assets.sh`](https://github.com/movementlabsxyz/aptos-core/blob/confidential-asset-prod/scripts/start-localnet-confidential-assets.sh)
+[`scripts/start-localnet-confidential-assets.sh`](https://github.com/movement-network/aptos-core/blob/confidential-asset-prod/scripts/start-localnet-confidential-assets.sh)
 in the **`confidential-asset-prod` branch** of
-[`movementlabsxyz/aptos-core`](https://github.com/movementlabsxyz/aptos-core). Clone that
+[`movement-network/aptos-core`](https://github.com/movement-network/aptos-core). Clone that
 branch locally — the script depends on sibling Move sources and helper files in the same
 repo, so a remote `curl | bash` won't work:
 
 ```bash
 # In a separate directory, NOT inside the rust-sdk repo
 git clone --branch confidential-asset-prod --depth 1 \
-    https://github.com/movementlabsxyz/aptos-core.git
+    https://github.com/movement-network/aptos-core.git
 cd aptos-core
 ./scripts/start-localnet-confidential-assets.sh
 ```

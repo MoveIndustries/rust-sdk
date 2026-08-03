@@ -98,7 +98,7 @@ verifier.
 There is one source of truth: the `APTOS_CORE_COMMIT` env var in
 [`.github/workflows/ca-e2e.yml`](../../.github/workflows/ca-e2e.yml).
 That commit is on the `confidential-asset-prod` branch of
-[`movementlabsxyz/aptos-core`](https://github.com/movementlabsxyz/aptos-core)
+[`movement-network/aptos-core`](https://github.com/movement-network/aptos-core)
 and is what every CI run of confidential-assets e2e tests publishes
 into a localnet via
 `scripts/start-localnet-confidential-assets.sh`.

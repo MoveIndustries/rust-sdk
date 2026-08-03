@@ -4,11 +4,11 @@
 #
 # The localnet must be started by `scripts/start-localnet-confidential-assets.sh`
 # from the `confidential-asset-prod` branch of
-# https://github.com/movementlabsxyz/aptos-core
+# https://github.com/movement-network/aptos-core
 #
 # Setup (one-time, in a separate directory):
 #   git clone --branch confidential-asset-prod --depth 1 \
-#       https://github.com/movementlabsxyz/aptos-core.git
+#       https://github.com/movement-network/aptos-core.git
 #   cd aptos-core
 #   ./scripts/start-localnet-confidential-assets.sh
 #
@@ -27,7 +27,7 @@ if [[ -z "${CONFIDENTIAL_MODULE_ADDRESS:-}" ]]; then
   echo "" >&2
   echo "  Run scripts/start-localnet-confidential-assets.sh from the" >&2
   echo "  confidential-asset-prod branch of" >&2
-  echo "  https://github.com/movementlabsxyz/aptos-core, then export" >&2
+  echo "  https://github.com/movement-network/aptos-core, then export" >&2
   echo "  the address it prints." >&2
   exit 1
 fi

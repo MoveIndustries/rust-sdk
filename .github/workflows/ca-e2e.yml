@@ -13,7 +13,7 @@ on:
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
-  # Pinned to a commit on movementlabsxyz/aptos-core's confidential-asset-prod
+  # Pinned to a commit on movement-network/aptos-core's confidential-asset-prod
   # branch so CI is reproducible and won't drift if the branch advances.
   # Bump when intentional changes to the localnet/module setup are needed.
   #
@@ -40,7 +40,7 @@ jobs:
       - name: Checkout aptos-core (pinned)
         uses: actions/checkout@v6
         with:
-          repository: movementlabsxyz/aptos-core
+          repository: movement-network/aptos-core
           ref: ${{ env.APTOS_CORE_COMMIT }}
           path: aptos-core
 
