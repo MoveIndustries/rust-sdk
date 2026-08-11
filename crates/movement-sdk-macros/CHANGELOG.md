@@ -33,5 +33,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Support for entry functions, view functions, and struct definitions
 - Move-to-Rust type mapping (primitives, vectors, options, objects)
 
-[0.2.0]: https://github.com/moveindustries/rust-sdk/releases/tag/macros-v0.2.0
-[0.1.0]: https://github.com/moveindustries/rust-sdk/releases/tag/macros-v0.1.0
+[0.2.0]: https://github.com/movement-network/rust-sdk/releases/tag/macros-v0.2.0
+[0.1.0]: https://github.com/movement-network/rust-sdk/releases/tag/macros-v0.1.0

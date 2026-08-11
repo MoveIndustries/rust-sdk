@@ -1579,7 +1579,7 @@ dependencies = [
 [[package]]
 name = "movement_rp_wasm"
 version = "0.0.0"
-source = "git+https://github.com/moveindustries/confidential-asset-wasm-bindings?branch=main#527d22312a71c10c53344bdd802ce1e1ce684d80"
+source = "git+https://github.com/movement-network/confidential-asset-wasm-bindings?branch=main#527d22312a71c10c53344bdd802ce1e1ce684d80"
 dependencies = [
  "bulletproofs",
  "curve25519-dalek-ng",

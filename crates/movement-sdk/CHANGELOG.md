@@ -118,6 +118,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - This SDK is independent of `aptos-core` for faster compilation
 - Minimum Supported Rust Version (MSRV): 1.90
 
-[0.4.0]: https://github.com/moveindustries/rust-sdk/releases/tag/sdk-v0.4.0
-[0.1.0]: https://github.com/moveindustries/rust-sdk/releases/tag/sdk-v0.1.0
+[0.4.0]: https://github.com/movement-network/rust-sdk/releases/tag/sdk-v0.4.0
+[0.1.0]: https://github.com/movement-network/rust-sdk/releases/tag/sdk-v0.1.0
 

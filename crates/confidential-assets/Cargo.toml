@@ -42,7 +42,7 @@ num-traits = "0.2"
 
 # Upstream range-proof prover/verifier shared with the TS SDK (built as WASM there, linked as
 # rlib here). Both prove and verify go through this crate's native `rp` module.
-movement_rp_wasm = { git = "https://github.com/moveindustries/confidential-asset-wasm-bindings", branch = "main" }
+movement_rp_wasm = { git = "https://github.com/movement-network/confidential-asset-wasm-bindings", branch = "main" }
 # curve25519-dalek-ng: kangaroo-decryption point conversion in `twisted_el_gamal`.
 # (Range-proof prove + verify both go through `movement_rp_wasm`'s native `rp` module.)
 curve25519-dalek-ng = "4"

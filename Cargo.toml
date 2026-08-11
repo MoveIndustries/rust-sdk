@@ -24,7 +24,7 @@ edition = "2024"
 homepage = "https://movementnetwork.xyz"
 license = "Apache-2.0"
 publish = false
-repository = "https://github.com/moveindustries/rust-sdk"
+repository = "https://github.com/movement-network/rust-sdk"
 rust-version = "1.90.0"
 
 [workspace.dependencies]

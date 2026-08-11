@@ -1,10 +1,10 @@
 # Movement Rust SDK
 
-[![CI](https://github.com/moveindustries/rust-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/moveindustries/rust-sdk/actions/workflows/ci.yml)
-[![codecov](https://codecov.io/gh/moveindustries/rust-sdk/graph/badge.svg)](https://codecov.io/gh/moveindustries/rust-sdk)
+[![CI](https://github.com/movement-network/rust-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/movement-network/rust-sdk/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/movement-network/rust-sdk/graph/badge.svg)](https://codecov.io/gh/movement-network/rust-sdk)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/rust-1.90%2B-orange.svg)](rust-toolchain.toml)
-[![API Docs](https://img.shields.io/badge/docs-moveindustries.github.io-blue)](https://moveindustries.github.io/rust-sdk/movement_sdk/index.html)
+[![API Docs](https://img.shields.io/badge/docs-movement-network.github.io-blue)](https://movement-network.github.io/rust-sdk/movement_sdk/index.html)
 
 A user-friendly, idiomatic Rust SDK for [Movement Network](https://docs.movementnetwork.xyz).
 
@@ -39,7 +39,7 @@ Add the SDK to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-movement-sdk = { git = "https://github.com/moveindustries/rust-sdk", package = "movement-sdk" }
+movement-sdk = { git = "https://github.com/movement-network/rust-sdk", package = "movement-sdk" }
 ```
 
 Then use it:
@@ -86,7 +86,7 @@ Include only the signature scheme you need:
 
 ```toml
 [dependencies]
-movement-sdk = { git = "https://github.com/moveindustries/rust-sdk", package = "movement-sdk", default-features = false, features = ["ed25519"] }
+movement-sdk = { git = "https://github.com/movement-network/rust-sdk", package = "movement-sdk", default-features = false, features = ["ed25519"] }
 ```
 
 ### Full Build
@@ -95,7 +95,7 @@ Enable everything:
 
 ```toml
 [dependencies]
-movement-sdk = { git = "https://github.com/moveindustries/rust-sdk", package = "movement-sdk", features = ["full"] }
+movement-sdk = { git = "https://github.com/movement-network/rust-sdk", package = "movement-sdk", features = ["full"] }
 ```
 
 ## Examples
@@ -204,7 +204,7 @@ cargo fmt -- --check
 ## Resources
 
 - [Movement Developer Documentation](https://docs.movementnetwork.xyz)
-- [API Reference (GitHub Pages)](https://moveindustries.github.io/rust-sdk/movement_sdk/index.html)
+- [API Reference (GitHub Pages)](https://movement-network.github.io/rust-sdk/movement_sdk/index.html)
 
 ## License
 
