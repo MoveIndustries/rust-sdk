@@ -84,14 +84,14 @@ jobs:
             echo "movement CLI cache miss for commit ${APTOS_CORE_COMMIT} — script will build it (slow first run)."
           fi
 
-      - name: Start localnet + publish confidential_asset module
+      - name: Start localnet (feature flag + auditor bootstrap)
         working-directory: aptos-core
         run: |
           set -euo pipefail
           LOG="${RUNNER_TEMP}/ca-localnet-script.log"
           # Run the script detached; it builds movement CLI, starts localnet,
-          # enables feature flag 87, and publishes AptosExperimental. Output
-          # is tee'd so we can parse the publish-signer address out of it.
+          # enables feature flag 87, and bootstraps the chain and asset auditors.
+          # Output is tee'd so the readiness marker can be grepped below.
           nohup bash ./scripts/start-localnet-confidential-assets.sh \
             > "$LOG" 2>&1 &
           SCRIPT_PID=$!
@@ -99,16 +99,13 @@ jobs:
           echo "CA_LOCALNET_LOG=$LOG" >> "$GITHUB_ENV"
           echo "Started script (PID=$SCRIPT_PID), tailing $LOG"
 
-      - name: Wait for module publish + extract address
+      - name: Wait for localnet setup (feature flag + auditors)
         run: |
           set -euo pipefail
           LOG="${CA_LOCALNET_LOG}"
-          # The script prints, partway through:
-          #   Funding move publish signer (default profile) 0x<64-hex> via faucet ...
-          # and then later:
-          #   Done — feature flag and (if enabled) publish finished.
-          # We wait for the "Done" line so the module is actually on-chain
-          # before extracting the publish-signer address.
+          # Wait for the script's "Done — feature flag" marker so the feature flag and the
+          # chain-auditor bootstrap have completed before the tests run. confidential_asset
+          # ships in the framework at 0x1, so there is no address to extract.
           DEADLINE=$((SECONDS + 60 * 60))  # 60 min cap on the localnet script
           NEXT_HEARTBEAT=$((SECONDS + 30))
           while (( SECONDS < DEADLINE )); do
@@ -116,7 +113,7 @@ jobs:
               break
             fi
             if ! kill -0 "$SCRIPT_PID" 2>/dev/null; then
-              echo "Localnet script exited before publish completed:" >&2
+              echo "Localnet script exited before setup completed:" >&2
               cat "$LOG"
               exit 1
             fi
@@ -124,7 +121,7 @@ jobs:
             # CI viewers can see progress (cargo build lines, faucet polling, etc.)
             # instead of staring at a blank step.
             if (( SECONDS >= NEXT_HEARTBEAT )); then
-              echo "--- waiting for module publish (elapsed ${SECONDS}s; tail of $LOG) ---"
+              echo "--- waiting for localnet setup (elapsed ${SECONDS}s; tail of $LOG) ---"
               tail -n 20 "$LOG" 2>/dev/null || echo "(no log yet)"
               echo "--- end tail ---"
               NEXT_HEARTBEAT=$((SECONDS + 30))
@@ -132,18 +129,10 @@ jobs:
             sleep 5
           done
           if ! grep -q "Done — feature flag" "$LOG"; then
-            echo "Timed out waiting for module publish." >&2
+            echo "Timed out waiting for localnet setup." >&2
             cat "$LOG"
             exit 1
           fi
-          # confidential_asset moved into the framework (aptos-core #366), so it's at the
-          # framework address 0x1 — not the experimental publish-signer account this step used to
-          # parse out of the script log. Use the full 32-byte form (the test helper requires a
-          # 64-hex-char address, matching TOKEN_ADDRESS). We still wait for "Done" above so the
-          # feature flag and chain-auditor bootstrap have completed before the tests run.
-          ADDR=0x0000000000000000000000000000000000000000000000000000000000000001
-          echo "CONFIDENTIAL_MODULE_ADDRESS=$ADDR"
-          echo "CONFIDENTIAL_MODULE_ADDRESS=$ADDR" >> "$GITHUB_ENV"
 
       - name: Verify REST endpoint is up
         run: |

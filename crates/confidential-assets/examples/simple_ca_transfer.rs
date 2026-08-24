@@ -13,7 +13,6 @@
 //   1. MOVEMENT_NETWORK=TESTNET|MAINNET|LOCAL — picks a preset
 //   2. MOVEMENT_RPC_URL=http://... — custom endpoint (used when MOVEMENT_NETWORK is not set)
 //   3. Falls back to http://127.0.0.1:8080/v1 (default local)
-//   4. CONFIDENTIAL_MODULE_ADDRESS=0x<addr>  (optional, defaults to 0x1)
 //   To run wih all defaul:
 //   cargo run --example simple_ca_transfer --features e2e
 //   cargo run -p confidential-assets --example simple_ca_transfer --features confidential-assets/e2e
@@ -61,14 +60,11 @@ async fn main() -> MovementResult<()> {
     println!("Connected to Movement network.\n");
 
     // ── 2. Resolve addresses ──────────────────────────────────────────────────
-    let module_address =
-        env::var("CONFIDENTIAL_MODULE_ADDRESS").unwrap_or_else(|_| "0x1".to_string());
-
     let token_raw = env::var("TOKEN_ADDRESS").unwrap_or_else(|_| DEFAULT_TOKEN_ADDRESS.to_string());
     let token =
         AccountAddress::from_hex(&token_raw).expect("TOKEN_ADDRESS must be a valid hex address");
 
-    let ca = ConfidentialAsset::new(&movement, Some(&module_address))?;
+    let ca = ConfidentialAsset::new(&movement);
 
     // ── 3. Create and fund two accounts ──────────────────────────────────────
     let alice = Ed25519Account::generate();

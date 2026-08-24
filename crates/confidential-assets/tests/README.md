@@ -32,17 +32,9 @@ cd aptos-core
 ./scripts/start-localnet-confidential-assets.sh
 ```
 
-The script enables feature flag 87, publishes the `confidential_asset` module, and prints
-the publish-signer address. Leave the localnet running in that terminal; note the printed
-address.
-
-**2. Set required env var** in a new terminal back in the rust-sdk repo:
-
-```bash
-export CONFIDENTIAL_MODULE_ADDRESS=0x<64 hex from the script>
-```
-
-A length check refuses to run if the address isn't exactly 32 bytes (64 hex chars after `0x`).
+The script enables feature flag 87 and bootstraps the chain and asset auditors.
+`confidential_asset` ships in the framework, so it is already on-chain at `0x1` and nothing
+needs publishing. Leave the localnet running in that terminal.
 
 Optional env vars:
 

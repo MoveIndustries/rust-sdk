@@ -32,7 +32,6 @@
 //                                      address (e.g. a genesis account whose address is fixed at node init)
 //   MOVEMENT_NETWORK                 — TESTNET | MAINNET | LOCAL (optional, default LOCAL)
 //   MOVEMENT_RPC_URL                 — custom RPC endpoint, used when MOVEMENT_NETWORK is not set
-//   CONFIDENTIAL_MODULE_ADDRESS      — defaults to 0x1
 //
 // Run (section A only):
 //   CHAIN_AUDITOR_ADMIN_PRIVATE_KEY=<hex> \
@@ -69,9 +68,7 @@ async fn main() -> MovementResult<()> {
     let movement = Movement::new(config)?;
     println!("Connected to Movement network.\n");
 
-    let module_address =
-        env::var("CONFIDENTIAL_MODULE_ADDRESS").unwrap_or_else(|_| "0x1".to_string());
-    let ca = ConfidentialAsset::new(&movement, Some(&module_address))?;
+    let ca = ConfidentialAsset::new(&movement);
 
     // ── 2. Generate a shared auditor key pair ─────────────────────────────────
     // The same dk/ek pair is reused for both the chain and asset auditor sections.
