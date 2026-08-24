@@ -13,9 +13,7 @@ use super::view_functions::{
     is_pending_balance_frozen,
 };
 use crate::bcs::serialize_vector_u8;
-use crate::consts::{
-    DEFAULT_CONFIDENTIAL_COIN_MODULE_ADDRESS, MAX_SENDER_AUDITOR_HINT_BYTES, MODULE_NAME,
-};
+use crate::consts::{MAX_SENDER_AUDITOR_HINT_BYTES, MODULE_NAME};
 use crate::crypto::confidential_registration::gen_registration_proof;
 use crate::crypto::{
     TwistedEd25519PrivateKey, TwistedEd25519PublicKey,
@@ -48,33 +46,18 @@ fn module_id(contract_address: AccountAddress) -> MoveModuleId {
 /// `movement.sign_and_submit()` / `movement.simulate()`.
 pub struct ConfidentialAssetTransactionBuilder<'a> {
     pub client: &'a Movement,
-    /// Original module-address string, retained for view-function calls that take `&str`.
-    pub confidential_asset_module_address: String,
-    /// Parsed module address, validated at construction time.
+    /// Framework address (`0x1`) that hosts `confidential_asset`. Also bound into every
+    /// proof's Fiat-Shamir transcript as `contract_address`.
     pub contract_address: AccountAddress,
 }
 
 impl<'a> ConfidentialAssetTransactionBuilder<'a> {
-    /// Create a new builder, validating the module address up front.
-    ///
-    /// Returns `MovementError::Internal` if the address is not a valid hex `AccountAddress`.
-    pub fn new(
-        client: &'a Movement,
-        confidential_asset_module_address: Option<&str>,
-    ) -> Result<Self, MovementError> {
-        let addr = confidential_asset_module_address
-            .unwrap_or(DEFAULT_CONFIDENTIAL_COIN_MODULE_ADDRESS)
-            .to_string();
-        let contract_address = AccountAddress::from_hex(&addr).map_err(|e| {
-            MovementError::Internal(format!(
-                "invalid confidential-asset module address {addr:?}: {e}"
-            ))
-        })?;
-        Ok(Self {
+    /// Create a new builder.
+    pub fn new(client: &'a Movement) -> Self {
+        Self {
             client,
-            confidential_asset_module_address: addr,
-            contract_address,
-        })
+            contract_address: AccountAddress::ONE,
+        }
     }
 
     /// Build a `register` entry function payload.
@@ -152,14 +135,8 @@ impl<'a> ConfidentialAssetTransactionBuilder<'a> {
         let token_bytes = token_address.to_bytes();
 
         // Get sender's available balance from chain
-        let balance = get_balance(
-            self.client,
-            sender,
-            token_address,
-            sender_decryption_key,
-            Some(&self.confidential_asset_module_address),
-        )
-        .await?;
+        let balance =
+            get_balance(self.client, sender, token_address, sender_decryption_key).await?;
 
         let chain_id = get_chain_id_byte_for_proofs(self.client).await?;
         let contract_address = self.contract_address;
@@ -209,13 +186,7 @@ impl<'a> ConfidentialAssetTransactionBuilder<'a> {
         check_normalized: bool,
     ) -> Result<TransactionPayload, MovementError> {
         if check_normalized {
-            let is_norm = is_balance_normalized(
-                self.client,
-                sender,
-                token_address,
-                Some(&self.confidential_asset_module_address),
-            )
-            .await?;
+            let is_norm = is_balance_normalized(self.client, sender, token_address).await?;
             if !is_norm {
                 return Err(MovementError::Internal(
                     "Balance must be normalized before rollover".to_string(),
@@ -264,41 +235,21 @@ impl<'a> ConfidentialAssetTransactionBuilder<'a> {
         let chain_id = get_chain_id_byte_for_proofs(self.client).await?;
 
         // Get global chain auditor public key for the token
-        let chain_auditor_pub_key = get_chain_auditor_encryption_key(
-            self.client,
-            Some(&self.confidential_asset_module_address),
-        )
-        .await?;
+        let chain_auditor_pub_key = get_chain_auditor_encryption_key(self.client).await?;
 
         // Get auditor public key for the token
-        let asset_auditor_pub_key = get_asset_auditor_encryption_key(
-            self.client,
-            token_address,
-            Some(&self.confidential_asset_module_address),
-        )
-        .await?;
+        let asset_auditor_pub_key =
+            get_asset_auditor_encryption_key(self.client, token_address).await?;
 
         // Determine recipient encryption key
         let recipient_encryption_key = if sender == recipient {
             sender_decryption_key.public_key()
         } else {
-            get_encryption_key(
-                self.client,
-                recipient,
-                token_address,
-                Some(&self.confidential_asset_module_address),
-            )
-            .await?
+            get_encryption_key(self.client, recipient, token_address).await?
         };
 
         // Check if recipient balance is frozen
-        let is_frozen = is_pending_balance_frozen(
-            self.client,
-            recipient,
-            token_address,
-            Some(&self.confidential_asset_module_address),
-        )
-        .await?;
+        let is_frozen = is_pending_balance_frozen(self.client, recipient, token_address).await?;
         if is_frozen {
             return Err(MovementError::Internal(
                 "Recipient balance is frozen".to_string(),
@@ -306,14 +257,8 @@ impl<'a> ConfidentialAssetTransactionBuilder<'a> {
         }
 
         // Get sender's available balance
-        let balance = get_balance(
-            self.client,
-            sender,
-            token_address,
-            sender_decryption_key,
-            Some(&self.confidential_asset_module_address),
-        )
-        .await?;
+        let balance =
+            get_balance(self.client, sender, token_address, sender_decryption_key).await?;
 
         let contract_address = self.contract_address;
 
@@ -401,22 +346,10 @@ impl<'a> ConfidentialAssetTransactionBuilder<'a> {
     ) -> Result<TransactionPayload, MovementError> {
         let chain_id = get_chain_id_byte_for_proofs(self.client).await?;
 
-        let is_frozen = is_pending_balance_frozen(
-            self.client,
-            sender,
-            token_address,
-            Some(&self.confidential_asset_module_address),
-        )
-        .await?;
+        let is_frozen = is_pending_balance_frozen(self.client, sender, token_address).await?;
 
-        let balance = get_balance(
-            self.client,
-            sender,
-            token_address,
-            sender_decryption_key,
-            Some(&self.confidential_asset_module_address),
-        )
-        .await?;
+        let balance =
+            get_balance(self.client, sender, token_address, sender_decryption_key).await?;
 
         if check_pending_balance_empty && balance.pending_balance() > 0 {
             return Err(MovementError::Internal(
@@ -516,8 +449,7 @@ impl<'a> ConfidentialAssetTransactionBuilder<'a> {
     pub async fn get_chain_auditor_encryption_key(
         &self,
     ) -> Result<Option<TwistedEd25519PublicKey>, MovementError> {
-        get_chain_auditor_encryption_key(self.client, Some(&self.confidential_asset_module_address))
-            .await
+        get_chain_auditor_encryption_key(self.client).await
     }
 
     /// Get the asset auditor encryption key for a token, if set.
@@ -525,12 +457,7 @@ impl<'a> ConfidentialAssetTransactionBuilder<'a> {
         &self,
         token_address: &AccountAddress,
     ) -> Result<Option<TwistedEd25519PublicKey>, MovementError> {
-        get_asset_auditor_encryption_key(
-            self.client,
-            token_address,
-            Some(&self.confidential_asset_module_address),
-        )
-        .await
+        get_asset_auditor_encryption_key(self.client, token_address).await
     }
 
     /// Build a `normalize_balance` entry function payload.
@@ -542,14 +469,8 @@ impl<'a> ConfidentialAssetTransactionBuilder<'a> {
     ) -> Result<TransactionPayload, MovementError> {
         let chain_id = get_chain_id_byte_for_proofs(self.client).await?;
 
-        let balance = get_balance(
-            self.client,
-            sender,
-            token_address,
-            sender_decryption_key,
-            Some(&self.confidential_asset_module_address),
-        )
-        .await?;
+        let balance =
+            get_balance(self.client, sender, token_address, sender_decryption_key).await?;
 
         let sender_bytes = sender.to_bytes();
         let token_bytes = token_address.to_bytes();

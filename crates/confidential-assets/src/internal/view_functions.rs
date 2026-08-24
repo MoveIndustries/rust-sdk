@@ -7,7 +7,7 @@
 //! to call on-chain view functions for encrypted balances, encryption keys, etc.
 //!
 
-use crate::consts::{DEFAULT_CONFIDENTIAL_COIN_MODULE_ADDRESS, MODULE_NAME};
+use crate::consts::{CONFIDENTIAL_ASSET_MODULE_ADDRESS, MODULE_NAME};
 use crate::crypto::{
     TwistedEd25519PublicKey, TwistedElGamalCiphertext, encrypted_amount::EncryptedAmount,
 };
@@ -44,9 +44,13 @@ impl ConfidentialBalance {
     }
 }
 
-/// Helper to build a fully qualified function path.
-fn func_path(module_address: &str, function_name: &str) -> String {
-    format!("{}::{}::{}", module_address, MODULE_NAME, function_name)
+/// Helper to build a fully qualified function path. `confidential_asset` ships in the
+/// framework, so the module address is always `CONFIDENTIAL_ASSET_MODULE_ADDRESS`.
+fn func_path(function_name: &str) -> String {
+    format!(
+        "{}::{}::{}",
+        CONFIDENTIAL_ASSET_MODULE_ADDRESS, MODULE_NAME, function_name
+    )
 }
 
 /// BCS-encode an AccountAddress argument for view function calls
@@ -64,13 +68,10 @@ pub async fn get_balance(
     account_address: &AccountAddress,
     token_address: &AccountAddress,
     decryption_key: &crate::crypto::TwistedEd25519PrivateKey,
-    module_address: Option<&str>,
 ) -> Result<ConfidentialBalance, MovementError> {
-    let mod_addr = module_address.unwrap_or(DEFAULT_CONFIDENTIAL_COIN_MODULE_ADDRESS);
-
     // Fetch pending and available balances in parallel
-    let pending_fn = func_path(mod_addr, "pending_balance");
-    let actual_fn = func_path(mod_addr, "actual_balance");
+    let pending_fn = func_path("pending_balance");
+    let actual_fn = func_path("actual_balance");
     let args = vec![bcs_address(account_address), bcs_address(token_address)];
     let (pending_result, available_result) = tokio::join!(
         client.view_bcs_raw(&pending_fn, vec![], args.clone()),
@@ -98,12 +99,10 @@ pub async fn is_balance_normalized(
     client: &Movement,
     account_address: &AccountAddress,
     token_address: &AccountAddress,
-    module_address: Option<&str>,
 ) -> Result<bool, MovementError> {
-    let mod_addr = module_address.unwrap_or(DEFAULT_CONFIDENTIAL_COIN_MODULE_ADDRESS);
     client
         .view_bcs(
-            &func_path(mod_addr, "is_normalized"),
+            &func_path("is_normalized"),
             vec![],
             vec![bcs_address(account_address), bcs_address(token_address)],
         )
@@ -115,12 +114,10 @@ pub async fn is_pending_balance_frozen(
     client: &Movement,
     account_address: &AccountAddress,
     token_address: &AccountAddress,
-    module_address: Option<&str>,
 ) -> Result<bool, MovementError> {
-    let mod_addr = module_address.unwrap_or(DEFAULT_CONFIDENTIAL_COIN_MODULE_ADDRESS);
     client
         .view_bcs(
-            &func_path(mod_addr, "is_frozen"),
+            &func_path("is_frozen"),
             vec![],
             vec![bcs_address(account_address), bcs_address(token_address)],
         )
@@ -132,12 +129,10 @@ pub async fn has_user_registered(
     client: &Movement,
     account_address: &AccountAddress,
     token_address: &AccountAddress,
-    module_address: Option<&str>,
 ) -> Result<bool, MovementError> {
-    let mod_addr = module_address.unwrap_or(DEFAULT_CONFIDENTIAL_COIN_MODULE_ADDRESS);
     client
         .view_bcs(
-            &func_path(mod_addr, "has_confidential_asset_store"),
+            &func_path("has_confidential_asset_store"),
             vec![],
             vec![bcs_address(account_address), bcs_address(token_address)],
         )
@@ -149,14 +144,11 @@ pub async fn get_encryption_key(
     client: &Movement,
     account_address: &AccountAddress,
     token_address: &AccountAddress,
-    module_address: Option<&str>,
 ) -> Result<TwistedEd25519PublicKey, MovementError> {
-    let mod_addr = module_address.unwrap_or(DEFAULT_CONFIDENTIAL_COIN_MODULE_ADDRESS);
-
     // View returns `CompressedPubkey { point: { data: bytes } }`
     let result: Vec<u8> = client
         .view_bcs(
-            &func_path(mod_addr, "encryption_key"),
+            &func_path("encryption_key"),
             vec![],
             vec![bcs_address(account_address), bcs_address(token_address)],
         )
@@ -174,13 +166,10 @@ pub async fn get_encryption_key(
 /// Get the global chain auditor encryption key for a token, if set.
 pub async fn get_chain_auditor_encryption_key(
     client: &Movement,
-    module_address: Option<&str>,
 ) -> Result<Option<TwistedEd25519PublicKey>, MovementError> {
-    let mod_addr = module_address.unwrap_or(DEFAULT_CONFIDENTIAL_COIN_MODULE_ADDRESS);
-
     // `get_auditor` returns `Option<CompressedPubkey>` — BCS-encoded
     let result: Option<Vec<u8>> = client
-        .view_bcs(&func_path(mod_addr, "get_chain_auditor"), vec![], vec![])
+        .view_bcs(&func_path("get_chain_auditor"), vec![], vec![])
         .await?;
 
     match result {
@@ -204,14 +193,11 @@ pub async fn get_chain_auditor_encryption_key(
 pub async fn get_asset_auditor_encryption_key(
     client: &Movement,
     token_address: &AccountAddress,
-    module_address: Option<&str>,
 ) -> Result<Option<TwistedEd25519PublicKey>, MovementError> {
-    let mod_addr = module_address.unwrap_or(DEFAULT_CONFIDENTIAL_COIN_MODULE_ADDRESS);
-
     // `get_auditor` returns `Option<CompressedPubkey>` — BCS-encoded
     let result: Option<Vec<u8>> = client
         .view_bcs(
-            &func_path(mod_addr, "get_asset_auditor"),
+            &func_path("get_asset_auditor"),
             vec![],
             vec![bcs_address(token_address)],
         )

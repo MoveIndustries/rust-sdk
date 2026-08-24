@@ -31,19 +31,10 @@ pub struct ConfidentialAsset<'a> {
 
 impl<'a> ConfidentialAsset<'a> {
     /// Create a new high-level confidential asset client.
-    ///
-    /// Returns `MovementError::Internal` if `confidential_asset_module_address` is provided
-    /// but is not a valid hex `AccountAddress`.
-    pub fn new(
-        client: &'a Movement,
-        confidential_asset_module_address: Option<&str>,
-    ) -> Result<Self, MovementError> {
-        Ok(Self {
-            transaction: ConfidentialAssetTransactionBuilder::new(
-                client,
-                confidential_asset_module_address,
-            )?,
-        })
+    pub fn new(client: &'a Movement) -> Self {
+        Self {
+            transaction: ConfidentialAssetTransactionBuilder::new(client),
+        }
     }
 
     /// Get the confidential balance for an account.
@@ -58,7 +49,6 @@ impl<'a> ConfidentialAsset<'a> {
             account_address,
             token_address,
             decryption_key,
-            Some(&self.transaction.confidential_asset_module_address),
         )
         .await
     }
@@ -242,13 +232,7 @@ impl<'a> ConfidentialAsset<'a> {
         let mut payloads = Vec::new();
 
         // Check if normalization is needed
-        let is_norm = is_balance_normalized(
-            self.transaction.client,
-            sender,
-            token_address,
-            Some(&self.transaction.confidential_asset_module_address),
-        )
-        .await?;
+        let is_norm = is_balance_normalized(self.transaction.client, sender, token_address).await?;
 
         if !is_norm {
             let dk = sender_decryption_key.ok_or_else(|| {
@@ -339,7 +323,6 @@ impl<'a> ConfidentialAsset<'a> {
             self.transaction.client,
             account_address,
             token_address,
-            Some(&self.transaction.confidential_asset_module_address),
         )
         .await
     }
@@ -350,13 +333,7 @@ impl<'a> ConfidentialAsset<'a> {
         account_address: &AccountAddress,
         token_address: &AccountAddress,
     ) -> Result<bool, MovementError> {
-        is_balance_normalized(
-            self.transaction.client,
-            account_address,
-            token_address,
-            Some(&self.transaction.confidential_asset_module_address),
-        )
-        .await
+        is_balance_normalized(self.transaction.client, account_address, token_address).await
     }
 
     /// Check if a user's pending balance is frozen.
@@ -365,13 +342,7 @@ impl<'a> ConfidentialAsset<'a> {
         account_address: &AccountAddress,
         token_address: &AccountAddress,
     ) -> Result<bool, MovementError> {
-        is_pending_balance_frozen(
-            self.transaction.client,
-            account_address,
-            token_address,
-            Some(&self.transaction.confidential_asset_module_address),
-        )
-        .await
+        is_pending_balance_frozen(self.transaction.client, account_address, token_address).await
     }
 
     /// Get the encryption key for an account.
@@ -380,13 +351,7 @@ impl<'a> ConfidentialAsset<'a> {
         account_address: &AccountAddress,
         token_address: &AccountAddress,
     ) -> Result<TwistedEd25519PublicKey, MovementError> {
-        get_encryption_key(
-            self.transaction.client,
-            account_address,
-            token_address,
-            Some(&self.transaction.confidential_asset_module_address),
-        )
-        .await
+        get_encryption_key(self.transaction.client, account_address, token_address).await
     }
 
     /// Build a `set_chain_auditor` transaction.
@@ -425,11 +390,6 @@ impl<'a> ConfidentialAsset<'a> {
         &self,
         token_address: &AccountAddress,
     ) -> Result<Option<TwistedEd25519PublicKey>, MovementError> {
-        get_asset_auditor_encryption_key(
-            self.transaction.client,
-            token_address,
-            Some(&self.transaction.confidential_asset_module_address),
-        )
-        .await
+        get_asset_auditor_encryption_key(self.transaction.client, token_address).await
     }
 }

@@ -68,8 +68,7 @@ let alice_dk = TwistedEd25519PrivateKey::from_bytes(&sig_bytes[..32])?;
 
 let token: AccountAddress =
     "0x000000000000000000000000000000000000000000000000000000000000000a".parse()?;
-let module_address = std::env::var("CONFIDENTIAL_MODULE_ADDRESS")?;
-let ca = ConfidentialAsset::new(&movement, Some(module_address.as_str()))?;
+let ca = ConfidentialAsset::new(&movement);
 ```
 
 ### 1. Register a confidential balance
@@ -346,20 +345,11 @@ cd aptos-core
 ./scripts/start-localnet-confidential-assets.sh
 ```
 
-The script enables feature flag 87, publishes the `confidential_asset` Move module, and
-prints the publish-signer address. Leave the localnet running in that terminal. Note the
-printed address — you'll export it as `CONFIDENTIAL_MODULE_ADDRESS` next.
+The script enables feature flag 87 and bootstraps the chain and asset auditors.
+`confidential_asset` ships in the framework, so it is already on-chain at `0x1` and nothing
+needs publishing. Leave the localnet running in that terminal.
 
-**2. Set the module address.** In the rust-sdk repo's terminal:
-
-```bash
-export CONFIDENTIAL_MODULE_ADDRESS=0x<64-char hex from the script>
-```
-
-A length check will refuse to run if the address isn't exactly 32 bytes (64 hex chars after
-`0x`).
-
-**3. Run the suite:**
+**2. Run the suite:**
 
 ```bash
 bash scripts/run-ca-e2e.sh
@@ -379,7 +369,6 @@ requests; the script enforces this.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `CONFIDENTIAL_MODULE_ADDRESS` | *(required)* | Address of the published `confidential_asset` Move module. |
 | `MOVEMENT_NETWORK` | `LOCAL` | `LOCAL` / `TESTNET` / `MAINNET`. Selects which `MovementConfig::*` preset is used. |
 | `TOKEN_ADDRESS` | `0x...0a` (MOVE FA) | FA metadata address used as the test token. |
 | `TESTNET_PK` | *(generates fresh)* | Reuse a funded Ed25519 account across runs (hex private key). |
